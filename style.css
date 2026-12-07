@@ -1,295 +1,185 @@
-const canvas = document.getElementById("snow-canvas");
-const ctx = canvas.getContext("2d");
-
-let width, height;
-let snowflakes = [];     
-let snowmen = [];        
-let bgSnow = [];         
-let bottomSnow = [];     
-
-let snowCollected = 0;
-// УВЕЛИЧИЛИ НЕОБХОДИМОЕ КОЛИЧЕСТВО (теперь собирать нужно в 2 раза дольше)
-const SNOW_NEEDED = 800; 
-
-function getGroundY() {
-  return document.documentElement.scrollHeight - 50; 
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-function resize() {
-  width = canvas.width = window.innerWidth;
-  height = canvas.height = window.innerHeight;
-  initBgSnow();
-
-  snowmen.forEach(sm => {
-    sm.groundY = getGroundY();
-    if (!sm.isFalling) sm.y = sm.groundY - sm.radius;
-  });
-}
-window.addEventListener("resize", resize);
-
-function initBgSnow() {
-  bgSnow = [];
-  for (let i = 0; i < 80; i++) {
-    bgSnow.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 1.5 + 0.5,
-      speed: Math.random() * 0.15 + 0.05, // Фоновый снег летит еще медленнее
-      drift: (Math.random() - 0.5) * 0.15,
-      opacity: Math.random() * 0.25 + 0.08
-    });
-  }
+html, body {
+  height: 100%;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #e6edf3;
+  background: linear-gradient(to bottom, #0b132b 0%, #1c2541 50%, #3a506b 100%);
+  scroll-behavior: smooth;
 }
 
-class Snowflake {
-  constructor(x, y) {
-    this.x = x;
-    this.y = y;
-    // ЗАМЕДЛИЛИ СНЕЖКИ (скорость вылета и падения)
-    this.vx = (Math.random() - 0.5) * 1.5; 
-    this.vy = (Math.random() - 0.5) * 1.5 - 0.5; 
-    this.radius = Math.random() * 2.5 + 1.5;
-    this.alive = true;
-    this.gravity = 0.05; // Гравитация еще меньше
-    this.friction = 0.99; // Дольше сохраняют инерцию (плавнее)
-  }
-
-  update() {
-    this.vx *= this.friction;
-    this.vy += this.gravity;
-    this.x += this.vx;
-    this.y += this.vy;
-    if (this.y > height) this.alive = false; 
-  }
-
-  draw() {
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.shadowBlur = 6;
-    ctx.shadowColor = "rgba(255,255,255,0.7)";
-  }
+#snow-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
 }
 
-class Snowman {
-  constructor(x, y) {
-    this.x = x;
-    this.y = y + window.scrollY; 
-    this.vy = 0;
-    this.gravity = 0.5; // Снеговик тоже падает плавнее
-    this.radius = 50;
-    this.groundY = getGroundY();
-    this.isFalling = true;
-    this.scale = 0;
-  }
-
-  update() {
-    if (this.scale < 1) this.scale += 0.03; // Появление снеговика стало плавнее
-
-    if (this.isFalling) {
-      this.vy += this.gravity;
-      this.y += this.vy;
-      
-      if (this.y + this.radius >= this.groundY) {
-        this.y = this.groundY - this.radius;
-        this.isFalling = false;
-      }
-    }
-  }
-
-  draw() {
-    const screenY = this.y - window.scrollY;
-
-    if (screenY < -200 || screenY > height + 200) return;
-
-    ctx.save();
-    ctx.translate(this.x, screenY);
-    ctx.scale(this.scale, this.scale);
-
-    if (!this.isFalling) {
-      ctx.beginPath();
-      ctx.ellipse(0, this.radius, 55, 12, 0, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.fill();
-    }
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 50, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.strokeStyle = "#87cefa";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(0, -65, 35, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.stroke();
-
-    for (let i = 0; i < 2; i++) {
-      ctx.beginPath();
-      ctx.arc(0, -75 + i * 15, 4, 0, Math.PI * 2);
-      ctx.fillStyle = "#0b132b";
-      ctx.fill();
-    }
-
-    ctx.beginPath();
-    ctx.arc(0, -115, 25, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(-8, -120, 3, 0, Math.PI * 2);
-    ctx.arc(8, -120, 3, 0, Math.PI * 2);
-    ctx.fillStyle = "#0b132b";
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(0, -115);
-    ctx.lineTo(15, -112);
-    ctx.lineTo(0, -108);
-    ctx.fillStyle = "#ff7b72";
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(0, -108, 10, 0.1 * Math.PI, 0.9 * Math.PI);
-    ctx.strokeStyle = "#0b132b";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(-30, -90);
-    ctx.quadraticCurveTo(0, -80, 30, -90);
-    ctx.strokeStyle = "#ff7b72";
-    ctx.lineWidth = 8;
-    ctx.stroke();
-
-    ctx.restore();
-  }
+.content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: auto; 
 }
 
-let lastMouseX = null;
-let lastMouseY = null;
-let lastSpawnTime = 0; 
-
-window.addEventListener("mousemove", (e) => {
-  const currentX = e.clientX;
-  const currentY = e.clientY;
-
-  if (lastMouseX !== null) {
-    const dist = Math.hypot(currentX - lastMouseX, currentY - lastMouseY);
-    
-    // УВЕЛИЧИЛИ ПОРОГ С 20 ДО 35 (снежки появляются только при более активном движении)
-    if (dist > 35) {
-      snowflakes.push(new Snowflake(currentX, currentY));
-      lastMouseX = currentX;
-      lastMouseY = currentY;
-
-      if (snowCollected < SNOW_NEEDED) {
-        snowCollected++;
-      } else {
-        const now = Date.now();
-        // Пауза 1.5 секунды между появлением снеговиков
-        if (now - lastSpawnTime > 1500) {
-          snowmen.push(new Snowman(currentX, currentY));
-          lastSpawnTime = now;
-          snowCollected = 0; 
-        }
-      }
-    }
-  } else {
-    lastMouseX = currentX;
-    lastMouseY = currentY;
-  }
-});
-
-window.addEventListener("mouseleave", () => {
-  lastMouseX = null;
-  lastMouseY = null;
-});
-
-function animate() {
-  ctx.clearRect(0, 0, width, height);
-
-  bgSnow.forEach(s => {
-    s.y += s.speed;
-    s.x += s.drift;
-    if (s.y > height) {
-      s.y = -10;
-      s.x = Math.random() * width;
-    }
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${s.opacity})`;
-    ctx.fill();
-  });
-
-  const driftHeight = Math.min(80, (snowCollected / SNOW_NEEDED) * 80);
-  
-  if (driftHeight > 0) {
-    ctx.beginPath();
-    ctx.moveTo(0, height);
-    ctx.lineTo(0, height - driftHeight / 2);
-    ctx.quadraticCurveTo(width / 4, height - driftHeight, width / 2, height - driftHeight / 2);
-    ctx.quadraticCurveTo(3 * width / 4, height - driftHeight * 1.2, width, height - driftHeight / 2);
-    ctx.lineTo(width, height);
-    ctx.fillStyle = "rgba(255, 255, 255, 0.15)";
-    ctx.fill();
-  }
-
-  if (Math.random() < 0.3) { // Чуть меньше мелких снежинок на земле
-    bottomSnow.push({
-      x: Math.random() * width,
-      y: height - Math.random() * 20,
-      r: Math.random() * 1.8 + 0.8,
-      opacity: 0.6
-    });
-  }
-  if (bottomSnow.length > 300) bottomSnow.shift();
-
-  bottomSnow.forEach(s => {
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255,255,255,${s.opacity})`;
-    ctx.fill();
-  });
-
-  for (let i = snowflakes.length - 1; i >= 0; i--) {
-    const f = snowflakes[i];
-    f.update();
-    f.draw();
-    if (!f.alive) snowflakes.splice(i, 1);
-  }
-
-  if (snowCollected > 0) {
-    const progress = snowCollected / SNOW_NEEDED;
-    
-    ctx.fillStyle = "rgba(135, 206, 250, 0.8)";
-    ctx.font = "14px 'Segoe UI', sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("Сбор снега на снеговика: " + Math.floor(progress * 100) + "%", width / 2, height - 40);
-
-    const barWidth = 200;
-    const barX = width / 2 - barWidth / 2;
-    const barY = height - 30;
-
-    ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
-    ctx.fillRect(barX, barY, barWidth, 6);
-    ctx.fillStyle = "#87cefa";
-    ctx.fillRect(barX, barY, barWidth * progress, 6);
-  }
-
-  snowmen.forEach(sm => {
-    sm.update();
-    sm.draw();
-  });
-
-  requestAnimationFrame(animate);
+.hero {
+  text-align: center;
+  margin-top: 12vh;
+  margin-bottom: 5rem;
+  animation: fadeIn 1.5s ease both;
+  width: 100%;
+  max-width: 800px;
 }
 
-resize();
-animate();
-document.getElementById("year").textContent = new Date().getFullYear();
+.badge {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border: 1px solid rgba(135, 206, 250, 0.5);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #87cefa;
+  background: rgba(135, 206, 250, 0.1);
+  margin-bottom: 1.5rem;
+  backdrop-filter: blur(4px);
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.2; 
+  padding-top: 10px; 
+  background: linear-gradient(180deg, #ffffff, #87cefa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 1rem;
+}
+
+.subtitle {
+  max-width: 700px;
+  margin: 0 auto 2rem;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: #b0c4de;
+}
+
+.hint {
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  color: #87cefa;
+  animation: pulse 2s infinite;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.8rem 1.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn.primary { background: #ffffff; color: #0b132b; }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255, 255, 255, 0.2); }
+
+.btn.ghost {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(4px);
+}
+.btn.ghost:hover { transform: translateY(-2px); border-color: #ffffff; }
+
+/* --- Сетка и карточки --- */
+.features {
+  width: 100%;
+  max-width: 1100px;
+  margin: 3rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.section-title {
+  font-size: 2rem;
+  color: #ffffff;
+  margin-bottom: 2.5rem;
+  text-align: center;
+  font-weight: 700;
+}
+
+.cards-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* Центрируем карточки */
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.card {
+  flex: 0 1 320px; /* Карточки не шире 320px, не растягиваются */
+  padding: 2rem;
+  border-radius: 16px;
+  background: rgba(11, 19, 43, 0.85); /* Плотный фон для читаемости */
+  border: 1px solid rgba(135, 206, 250, 0.2);
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  text-align: left;
+}
+
+.card:hover { 
+  transform: translateY(-5px); 
+  border-color: rgba(135, 206, 250, 0.6); 
+}
+
+.card h3 { 
+  color: #87cefa; 
+  margin-bottom: 1rem; 
+  font-size: 1.25rem;
+}
+
+.card p { 
+  color: #b0c4de; 
+  font-size: 0.95rem; 
+  line-height: 1.6; 
+}
+
+.footer {
+  margin-top: 4rem;
+  padding: 3rem 0 2rem;
+  font-size: 0.9rem;
+  color: #6e7f92;
+  text-align: center;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  width: 100%;
+  max-width: 1000px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
