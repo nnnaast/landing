@@ -8,8 +8,8 @@ let bgSnow = [];
 let bottomSnow = [];     
 
 let snowCollected = 0;
-// УВЕЛИЧИЛИ НЕОБХОДИМОЕ КОЛИЧЕСТВО (теперь собирать нужно в 2 раза дольше)
-const SNOW_NEEDED = 800; 
+// 1000 снежков — это очень долго, придется реально постараться
+const SNOW_NEEDED = 1000; 
 
 function getGroundY() {
   return document.documentElement.scrollHeight - 50; 
@@ -34,8 +34,8 @@ function initBgSnow() {
       x: Math.random() * width,
       y: Math.random() * height,
       r: Math.random() * 1.5 + 0.5,
-      speed: Math.random() * 0.15 + 0.05, // Фоновый снег летит еще медленнее
-      drift: (Math.random() - 0.5) * 0.15,
+      speed: Math.random() * 0.05 + 0.02, // Почти незаметное падение фона
+      drift: (Math.random() - 0.5) * 0.05,
       opacity: Math.random() * 0.25 + 0.08
     });
   }
@@ -45,13 +45,13 @@ class Snowflake {
   constructor(x, y) {
     this.x = x;
     this.y = y;
-    // ЗАМЕДЛИЛИ СНЕЖКИ (скорость вылета и падения)
-    this.vx = (Math.random() - 0.5) * 1.5; 
-    this.vy = (Math.random() - 0.5) * 1.5 - 0.5; 
+    // Минимальная скорость вылета
+    this.vx = (Math.random() - 0.5) * 1.0; 
+    this.vy = (Math.random() - 0.5) * 1.0 - 0.2; 
     this.radius = Math.random() * 2.5 + 1.5;
     this.alive = true;
-    this.gravity = 0.05; // Гравитация еще меньше
-    this.friction = 0.99; // Дольше сохраняют инерцию (плавнее)
+    this.gravity = 0.015; // Почти невесомость
+    this.friction = 0.98; // Быстро теряют скорость и просто плавно летят вниз
   }
 
   update() {
@@ -77,7 +77,7 @@ class Snowman {
     this.x = x;
     this.y = y + window.scrollY; 
     this.vy = 0;
-    this.gravity = 0.5; // Снеговик тоже падает плавнее
+    this.gravity = 0.1; // Снеговик падает как в замедленной съемке
     this.radius = 50;
     this.groundY = getGroundY();
     this.isFalling = true;
@@ -85,7 +85,7 @@ class Snowman {
   }
 
   update() {
-    if (this.scale < 1) this.scale += 0.03; // Появление снеговика стало плавнее
+    if (this.scale < 1) this.scale += 0.01; // Очень плавное появление (1-2 секунды)
 
     if (this.isFalling) {
       this.vy += this.gravity;
@@ -182,8 +182,8 @@ window.addEventListener("mousemove", (e) => {
   if (lastMouseX !== null) {
     const dist = Math.hypot(currentX - lastMouseX, currentY - lastMouseY);
     
-    // УВЕЛИЧИЛИ ПОРОГ С 20 ДО 35 (снежки появляются только при более активном движении)
-    if (dist > 35) {
+    // ПОРОГ 60 ПИКСЕЛЕЙ! Снежок появляется только если дернуть мышкой реально далеко
+    if (dist > 60) {
       snowflakes.push(new Snowflake(currentX, currentY));
       lastMouseX = currentX;
       lastMouseY = currentY;
@@ -192,8 +192,7 @@ window.addEventListener("mousemove", (e) => {
         snowCollected++;
       } else {
         const now = Date.now();
-        // Пауза 1.5 секунды между появлением снеговиков
-        if (now - lastSpawnTime > 1500) {
+        if (now - lastSpawnTime > 2000) { // Пауза 2 секунды
           snowmen.push(new Snowman(currentX, currentY));
           lastSpawnTime = now;
           snowCollected = 0; 
@@ -240,7 +239,7 @@ function animate() {
     ctx.fill();
   }
 
-  if (Math.random() < 0.3) { // Чуть меньше мелких снежинок на земле
+  if (Math.random() < 0.1) { // Снежинки на земле появляются редко
     bottomSnow.push({
       x: Math.random() * width,
       y: height - Math.random() * 20,
