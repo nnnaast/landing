@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neural Winter — AI Project</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="content">
+    <header class="hero">
+      <span class="badge">AI · Machine Learning · Winter Edition</span>
+      <h1>Neural Winter</h1>
+      <p class="subtitle">
+        Интерактивный концепт на стыке ИИ и веб-технологий. 
+        Просто водите мышкой по экрану, чтобы собирать снег. 
+        Когда снега станет достаточно — внизу страницы появится снеговик!
+      </p>
+      <p class="author">Зимняя версия от <strong>Анастасии Дорофеевой</strong></p>
+      
+      <div class="buttons">
+        <a class="btn primary" href="#about">О проекте</a>
+        <a class="btn ghost" href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="hint">👇 Водите мышкой, чтобы лепить снеговиков 👇</p>
+    </header>
+
+    <section id="about" class="features">
+      <div class="card">
+        <h3>AI Generation</h3>
+        <p>В основе концепта лежит идея процедурной генерации контента (PCG) в реальном времени.</p>
+      </div>
+      <div class="card">
+        <h3>2D Physics</h3>
+        <p>Снеговики обладают массой. Если создать их в воздухе, они упадут на землю.</p>
+      </div>
+      <div class="card">
+        <h3>Interactive UI</h3>
+        <p>Прямое взаимодействие с пользователем без перезагрузки страницы и сложных движков.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>© <span id="year"></span> · Neural Winter · Зимняя версия Анастасии Дорофеевой</p>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
