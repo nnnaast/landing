@@ -7,9 +7,9 @@ let snowmen = [];
 let bgSnow = [];         
 let bottomSnow = [];     
 
-// --- ОЧЕНЬ ДОЛГИЙ СБОР ---
 let snowCollected = 0;
-const SNOW_NEEDED = 400; // Нужно водить мышкой 400 раз
+// УВЕЛИЧИЛИ НЕОБХОДИМОЕ КОЛИЧЕСТВО (теперь собирать нужно в 2 раза дольше)
+const SNOW_NEEDED = 800; 
 
 function getGroundY() {
   return document.documentElement.scrollHeight - 50; 
@@ -34,24 +34,24 @@ function initBgSnow() {
       x: Math.random() * width,
       y: Math.random() * height,
       r: Math.random() * 1.5 + 0.5,
-      speed: Math.random() * 0.4 + 0.15,
-      drift: (Math.random() - 0.5) * 0.3,
+      speed: Math.random() * 0.15 + 0.05, // Фоновый снег летит еще медленнее
+      drift: (Math.random() - 0.5) * 0.15,
       opacity: Math.random() * 0.25 + 0.08
     });
   }
 }
 
-// --- Снежок ---
 class Snowflake {
   constructor(x, y) {
     this.x = x;
     this.y = y;
-    this.vx = (Math.random() - 0.5) * 4;
-    this.vy = (Math.random() - 0.5) * 4 - 1; 
+    // ЗАМЕДЛИЛИ СНЕЖКИ (скорость вылета и падения)
+    this.vx = (Math.random() - 0.5) * 1.5; 
+    this.vy = (Math.random() - 0.5) * 1.5 - 0.5; 
     this.radius = Math.random() * 2.5 + 1.5;
     this.alive = true;
-    this.gravity = 0.15;
-    this.friction = 0.98;
+    this.gravity = 0.05; // Гравитация еще меньше
+    this.friction = 0.99; // Дольше сохраняют инерцию (плавнее)
   }
 
   update() {
@@ -72,13 +72,12 @@ class Snowflake {
   }
 }
 
-// --- Снеговик ---
 class Snowman {
   constructor(x, y) {
     this.x = x;
     this.y = y + window.scrollY; 
     this.vy = 0;
-    this.gravity = 1.5; 
+    this.gravity = 0.5; // Снеговик тоже падает плавнее
     this.radius = 50;
     this.groundY = getGroundY();
     this.isFalling = true;
@@ -86,7 +85,7 @@ class Snowman {
   }
 
   update() {
-    if (this.scale < 1) this.scale += 0.08;
+    if (this.scale < 1) this.scale += 0.03; // Появление снеговика стало плавнее
 
     if (this.isFalling) {
       this.vy += this.gravity;
@@ -172,7 +171,6 @@ class Snowman {
   }
 }
 
-// --- Мышь ---
 let lastMouseX = null;
 let lastMouseY = null;
 let lastSpawnTime = 0; 
@@ -184,7 +182,8 @@ window.addEventListener("mousemove", (e) => {
   if (lastMouseX !== null) {
     const dist = Math.hypot(currentX - lastMouseX, currentY - lastMouseY);
     
-    if (dist > 15) {
+    // УВЕЛИЧИЛИ ПОРОГ С 20 ДО 35 (снежки появляются только при более активном движении)
+    if (dist > 35) {
       snowflakes.push(new Snowflake(currentX, currentY));
       lastMouseX = currentX;
       lastMouseY = currentY;
@@ -193,8 +192,8 @@ window.addEventListener("mousemove", (e) => {
         snowCollected++;
       } else {
         const now = Date.now();
-        if (now - lastSpawnTime > 1000) {
-          // Снеговик появляется в точке нахождения курсора
+        // Пауза 1.5 секунды между появлением снеговиков
+        if (now - lastSpawnTime > 1500) {
           snowmen.push(new Snowman(currentX, currentY));
           lastSpawnTime = now;
           snowCollected = 0; 
@@ -212,11 +211,9 @@ window.addEventListener("mouseleave", () => {
   lastMouseY = null;
 });
 
-// --- Главный цикл ---
 function animate() {
   ctx.clearRect(0, 0, width, height);
 
-  // 1. Фоновый снег
   bgSnow.forEach(s => {
     s.y += s.speed;
     s.x += s.drift;
@@ -230,13 +227,10 @@ function animate() {
     ctx.fill();
   });
 
-  // 2. НИЖНИЕ СУГРОБЫ
-  // Плавно наращиваем сугробы в зависимости от собранного снега
   const driftHeight = Math.min(80, (snowCollected / SNOW_NEEDED) * 80);
   
   if (driftHeight > 0) {
     ctx.beginPath();
-    // Рисуем волнистую линию сугроба внизу
     ctx.moveTo(0, height);
     ctx.lineTo(0, height - driftHeight / 2);
     ctx.quadraticCurveTo(width / 4, height - driftHeight, width / 2, height - driftHeight / 2);
@@ -246,8 +240,7 @@ function animate() {
     ctx.fill();
   }
 
-  // 3. Мелкие снежинки на земле
-  if (Math.random() < 0.4) {
+  if (Math.random() < 0.3) { // Чуть меньше мелких снежинок на земле
     bottomSnow.push({
       x: Math.random() * width,
       y: height - Math.random() * 20,
@@ -264,7 +257,6 @@ function animate() {
     ctx.fill();
   });
 
-  // 4. Снежки от мыши
   for (let i = snowflakes.length - 1; i >= 0; i--) {
     const f = snowflakes[i];
     f.update();
@@ -272,7 +264,6 @@ function animate() {
     if (!f.alive) snowflakes.splice(i, 1);
   }
 
-  // 5. Прогресс-бар
   if (snowCollected > 0) {
     const progress = snowCollected / SNOW_NEEDED;
     
@@ -291,7 +282,6 @@ function animate() {
     ctx.fillRect(barX, barY, barWidth * progress, 6);
   }
 
-  // 6. Снеговики
   snowmen.forEach(sm => {
     sm.update();
     sm.draw();
