@@ -8,7 +8,6 @@ html, body {
   height: 100%;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   color: #e6edf3;
-  /* Убрали overflow: hidden, чтобы сайт нормально скроллился */
   background: linear-gradient(to bottom, #0b132b 0%, #1c2541 50%, #3a506b 100%);
 }
 
@@ -19,7 +18,7 @@ html, body {
   width: 100vw;
   height: 100vh;
   z-index: 0;
-  pointer-events: none; /* Клики проходят сквозь фон */
+  pointer-events: none;
 }
 
 .content {
@@ -30,7 +29,6 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* Возвращаем кликабельность контенту */
   pointer-events: auto; 
 }
 
@@ -39,8 +37,6 @@ html, body {
   margin-top: 10vh;
   animation: fadeIn 1.5s ease both;
 }
-
-/* ... остальные стили hero, badge, subtitle, author, hint, buttons, btn, features, card, footer без изменений ... */
 
 .badge {
   display: inline-block;
@@ -121,7 +117,7 @@ html, body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1.5rem;
-  margin: 6rem 0 2rem;
+  margin: 4rem 0;
   width: 100%;
   max-width: 1000px;
 }
